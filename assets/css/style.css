@@ -142,3 +142,83 @@ body, button, input, textarea { font-family: 'Sora', 'Space Grotesk', sans-serif
 @media(prefers-reduced-motion:reduce) {
   .ambient-bg { animation:none !important; }
 }
+
+
+
+/* NEXORA account, roles and reviews */
+[hidden]{display:none!important}
+.nx-account-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgba(191,119,255,.55);border-radius:12px;background:rgba(92,23,151,.24);color:#f2e5ff;font-size:11px;font-weight:800;letter-spacing:.025em;white-space:nowrap;box-shadow:0 0 16px rgba(143,44,225,.16);transition:.22s}
+.nx-account-link>span:first-child{font-size:16px;color:#d6a3ff}
+.nx-account-link:hover,.nx-account-link.is-active{border-color:#d39aff;background:rgba(134,37,208,.48);box-shadow:0 0 22px rgba(156,64,240,.34);color:#fff}
+.nx-account-page{max-width:1250px;margin:0 auto}
+.nx-account-card{max-width:1000px;margin:0 0 24px;padding:28px;border:1px solid rgba(177,99,255,.42);border-radius:22px;background:linear-gradient(145deg,rgba(15,6,29,.91),rgba(7,3,17,.88));backdrop-filter:blur(15px);box-shadow:0 18px 50px rgba(0,0,0,.23)}
+.nx-account-intro{text-align:center;max-width:520px;margin:0 auto 22px}
+.nx-account-intro .nx-feature-icon{margin:0 auto 15px}
+.nx-account-intro h2,.nx-account-card h2{font-size:24px;margin:0 0 8px}
+.nx-account-intro p,.nx-account-card>p,.nx-admin-tool p,.nx-moderation>p{font-size:13px;color:#c3b2d5;line-height:1.75}
+.nx-auth-tabs{display:flex;max-width:410px;margin:0 auto 20px;padding:4px;border:1px solid rgba(172,103,238,.35);border-radius:14px;background:rgba(5,2,12,.55)}
+.nx-auth-tab{flex:1;padding:11px;border:0;border-radius:10px;background:transparent;color:#c8b5dc;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.nx-auth-tab.active{background:linear-gradient(110deg,#9228e3,#5e16a8);color:#fff;box-shadow:0 4px 18px rgba(119,26,196,.28)}
+.nx-form{display:grid;gap:13px}
+.nx-auth-tabs+.nx-form,.nx-auth-tabs~.nx-form{max-width:480px;margin:0 auto}
+.nx-form label{display:grid;gap:7px;color:#e9def5;font-size:12px;font-weight:750}
+.nx-form input,.nx-form select,.nx-form textarea{width:100%;box-sizing:border-box;min-height:47px;padding:12px 14px;border:1px solid rgba(171,111,224,.35);border-radius:12px;background:rgba(4,2,12,.65);color:#fff;font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.nx-form input:focus,.nx-form select:focus,.nx-form textarea:focus{border-color:#c37cff;box-shadow:0 0 0 3px rgba(164,73,241,.15)}
+.nx-form input[type=file]{padding:9px}
+.nx-form textarea{resize:vertical;min-height:105px}
+.nx-form select option{background:#160827;color:#fff}
+.nx-form .nx-button{width:100%;cursor:pointer}
+.nx-field-hint{color:#a995bd;font-size:11px;line-height:1.5}
+.nx-form-message{min-height:18px;margin:2px 0 0;color:#cbb8df;font-size:12px;line-height:1.6}
+.nx-form-message.is-error{color:#ff9aab}
+.nx-form-message.is-success{color:#c4ffa9}
+.nx-creator-setup{max-width:480px;margin:28px auto 0;padding-top:18px;border-top:1px solid rgba(173,108,231,.22)}
+.nx-creator-setup summary{color:#d4b1f2;font-size:12px;font-weight:800;cursor:pointer}
+.nx-creator-setup>p{color:#aa98bd;font-size:11px;line-height:1.6}
+.nx-creator-setup .nx-form{margin-top:15px}
+.nx-profile-heading,.nx-profile-identity{display:flex;align-items:center;gap:16px}
+.nx-profile-heading{justify-content:space-between;margin-bottom:26px}
+.nx-profile-identity h2{margin:9px 0 0}
+.nx-profile-avatar{width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #bc70ff;box-shadow:0 0 25px rgba(163,61,255,.35);background:#260c43}
+.nx-small-button{padding:9px 13px;border:1px solid rgba(174,111,230,.42);border-radius:10px;background:rgba(60,20,91,.55);color:#f0e4ff;font:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:.2s}
+.nx-small-button:hover{border-color:#d09aff;background:rgba(110,30,167,.68)}
+.nx-small-button:disabled{opacity:.55;cursor:wait}
+.nx-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.nx-profile-grid>.nx-form{padding:20px;border:1px solid rgba(163,95,222,.25);border-radius:16px;background:rgba(6,2,14,.38)}
+.nx-profile-grid h3,.nx-admin-tool h3,.nx-moderation h3,.nx-review-compose h3{margin:0 0 6px;font-size:16px}
+.nx-admin-panel{border-color:rgba(190,112,255,.55)}
+.nx-admin-panel .nx-section-head{align-items:center}
+.nx-admin-panel .nx-section-title{margin-top:9px}
+.nx-admin-role{color:#cf9aff;font-size:11px;font-weight:800}
+.nx-admin-tools{margin:20px 0;padding:20px;border:1px solid rgba(170,100,230,.26);border-radius:16px;background:rgba(5,2,13,.35)}
+.nx-admin-tool{max-width:600px}
+.nx-admin-tool p{margin:0 0 5px}
+.nx-admin-tool label{max-width:520px}
+.nx-moderation{margin-top:24px;padding-top:22px;border-top:1px solid rgba(179,107,236,.25)}
+.nx-moderation-list{display:grid;gap:12px;margin-top:15px}
+.nx-moderation-item{padding:16px;border:1px solid rgba(169,96,226,.28);border-radius:14px;background:rgba(5,2,13,.45)}
+.nx-moderation-title{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f2e8ff;font-size:12px}
+.nx-moderation-item p{color:#cbbbdc;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.nx-moderation-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nx-reviews-section{max-width:1100px;margin:45px 0 0}
+.nx-reviews-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nx-review-card{padding:18px;border:1px solid rgba(169,96,226,.3);border-radius:16px;background:rgba(9,3,19,.83);backdrop-filter:blur(10px)}
+.nx-review-head{display:flex;align-items:center;gap:10px}
+.nx-review-avatar{width:36px;height:36px;object-fit:cover;border-radius:50%;background:#210a39}
+.nx-review-head strong{color:#f4eaff;font-size:12px}
+.nx-review-rating{margin-left:auto;color:#ddb0ff;letter-spacing:.08em}
+.nx-review-card p{color:#cbbbdc;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.nx-review-card small{color:#a995bd;font-size:10px}
+.nx-review-compose{margin-top:20px;max-width:700px}
+.nx-review-compose>div p{color:#c2b1d4;font-size:13px}
+.nx-muted-note{color:#b5a4c9;font-size:12px;line-height:1.7}
+@media(max-width:1100px){.nx-account-link{padding:0 10px;font-size:10px}}
+@media(max-width:760px){
+  .nx-account-link{order:2;margin-left:auto;min-height:36px;padding:0 10px;font-size:10px}
+  .nx-profile-grid,.nx-reviews-grid{grid-template-columns:1fr}
+  .nx-account-card{padding:20px}
+  .nx-profile-heading{align-items:flex-start}
+  .nx-profile-avatar{width:62px;height:62px}
+  .nx-moderation-title{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.nx-account-link,.nx-auth-tab,.nx-small-button{transition:none}}
