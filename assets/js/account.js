@@ -47,7 +47,6 @@
     if ($("[data-current-username]")) $("[data-current-username]").textContent = me.username;
     if ($("[data-profile-username]")) $("[data-profile-username]").value = me.username;
     if ($("[data-current-role]")) $("[data-current-role]").textContent = roleLabel(me.role);
-    if ($("[data-role-setup]")) $("[data-role-setup]").hidden = me.role !== "user";
     if ($("[data-current-avatar]")) {
       avatarData = me.avatarData || null;
       $("[data-current-avatar]").src = avatarData || initialAvatar(me.username);
@@ -162,16 +161,6 @@
       const data = await call("/api/auth/login","POST",{username:form.get("username"),password:form.get("password")});
       setUser(data.user); login.reset();
     } catch (e) { note("[data-auth-message]",e.message,true); }
-  });
-  const setup = $("[data-creator-setup-form]");
-  if (setup) setup.addEventListener("submit", async event => {
-    event.preventDefault();
-    const form = new FormData(setup);
-    try {
-      const data = await call("/api/setup/creator","POST",{setupKey:form.get("setupKey")});
-      setUser(data.user); setup.reset();
-      note("[data-setup-message]","Твоему существующему аккаунту присвоена роль Создателя. Удали секрет CREATOR_SETUP_KEY из Worker.");
-    } catch (e) { note("[data-setup-message]",e.message,true); }
   });
   if ($("[data-logout]")) $("[data-logout]").addEventListener("click", async () => {
     try { await call("/api/auth/logout","POST",{}); setUser(null); }
