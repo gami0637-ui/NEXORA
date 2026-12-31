@@ -232,7 +232,7 @@
   if (version) version.addEventListener("submit", async event => {
     event.preventDefault();
     try {
-      const data = await call("/api/admin/version","PUT",{version:$("[data-version-input]").value});
+      const data = await call("/api/admin/version","PUT",{version:$("[data-version-input]").value,downloadUrl:$("[data-download-url]") ? $("[data-download-url]").value : ""});
       note("[data-version-message]","Версия обновлена: " + data.version);
       if ($("[data-public-version]")) $("[data-public-version]").textContent = data.version;
     } catch (e) { note("[data-version-message]",e.message,true); }
@@ -251,6 +251,14 @@
   call("/api/version").then(data => {
     if ($("[data-public-version]")) $("[data-public-version]").textContent = data.version;
     if ($("[data-version-input]")) $("[data-version-input]").placeholder = "Текущая версия: " + data.version;
-  }).catch(() => {});
+    if ($("[data-download-url]") && data.downloadUrl) $("[data-download-url]").value = data.downloadUrl;
+    if ($("[data-download-link]") && data.downloadUrl) { $("[data-download-link]").href = data.downloadUrl; $("[data-download-link]").hidden = false; }
+    if ($("[data-backend-notice]")) $("[data-backend-notice]").hidden = true;
+  }).catch(() => {
+    if ($("[data-backend-notice]")) {
+      $("[data-backend-notice]").hidden = false;
+      $("[data-backend-notice]").textContent = "Система аккаунтов пока не подключена к базе Cloudflare D1. Формы появятся в рабочем режиме после настройки сервера по инструкции CLOUDFLARE_SETUP.md.";
+    }
+  });
   loadReviews();
 })();
