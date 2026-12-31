@@ -64,14 +64,14 @@ function validPassword(value) {
   return typeof value === "string" && value.length >= 8 && value.length <= 128;
 }
 function publicUser(row) {
-  return { id: row.id, username: row.username, role: row.role, avatarData: row.avatar_data || null };
+  return { id: row.id, username: row.username, role: row.role, avatarData: row.avatar_data || null, email: row.email || "", emailVerified: !!row.email_verified_at };
 }
 async function findUser(request, env) {
   const token = cookieValue(request, COOKIE_NAME);
   if (!token) return null;
   const digest = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.username,u.role,u.avatar_data FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.username,u.role,u.avatar_data,u.email,u.email_verified_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(digest, Math.floor(Date.now() / 1000)).first();
   return row || null;
 }
@@ -112,6 +112,35 @@ async function handleApi(request, env) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return error("Запрос с другого сайта запрещён.", 403);
   if (!env.DB) return error("База данных ещё не подключена. Настрой D1 для NEXORA.", 503);
+
+  async function sendNexoraEmail(to, subject, html) {
+    if (!env.RESEND_API_KEY) throw new Error("Не настроен RESEND_API_KEY в Cloudflare.");
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "NEXORA <onboarding@resend.dev>", to: [to], subject, html })
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error("Resend не отправил письмо. В тестовом режиме получатель должен совпадать с почтой аккаунта Resend. " + detail.slice(0, 300));
+    }
+  }
+  function validEmail(value) {
+    return typeof value === "string" && value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.trim());
+  }
+  async function createEmailCode(email, purpose, userId) {
+    const recent = await env.DB.prepare("SELECT created_at FROM email_codes WHERE email=? AND purpose=? AND created_at>? ORDER BY created_at DESC LIMIT 1")
+      .bind(email, purpose, Math.floor(Date.now()/1000)-60).first();
+    if (recent) throw new Error("Подожди минуту перед повторной отправкой кода.");
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    const salt = randomHex(16);
+    const digest = await sha256(email + "|" + purpose + "|" + code + "|" + salt);
+    const now = Math.floor(Date.now()/1000);
+    await env.DB.prepare("DELETE FROM email_codes WHERE email=? AND purpose=?").bind(email,purpose).run();
+    await env.DB.prepare("INSERT INTO email_codes (user_id,email,purpose,code_hash,salt,attempts,created_at,expires_at) VALUES (?,?,?,?,?,0,?,?)")
+      .bind(userId || null,email,purpose,digest,salt,now,now+600).run();
+    return code;
+  }
 
   if (method === "GET" && path === "/api/version") {
     const row = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='latest_version'").first();
@@ -163,6 +192,76 @@ async function handleApi(request, env) {
     const promoted = await promoteFirstAccountToCreator(env, user.id);
     if (promoted) user.role = "creator";
     return json({ user: publicUser(user) });
+  }
+
+  if (method === "POST" && path === "/api/account/email/request") {
+    const user = await requireUser(request, env);
+    if (!user) return error("Сначала войди в аккаунт.", 401);
+    const body = await readBody(request);
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!validEmail(email)) return error("Укажи корректный адрес электронной почты.");
+    const existing = await env.DB.prepare("SELECT id FROM users WHERE email=? AND id!=?").bind(email,user.id).first();
+    if (existing) return error("Эта почта уже привязана к другому аккаунту.", 409);
+    const code = await createEmailCode(email,"verify",user.id);
+    await sendNexoraEmail(email,"Подтверждение почты NEXORA",
+      "<div style='font-family:Arial,sans-serif;color:#21152f'><h2>Подтверждение почты NEXORA</h2><p>Твой код подтверждения:</p><p style='font-size:32px;font-weight:bold;letter-spacing:8px'>" + code + "</p><p>Код действует 10 минут. Если ты не запрашивал его, проигнорируй письмо.</p></div>");
+    return json({ok:true,message:"Код отправлен на почту."});
+  }
+
+  if (method === "POST" && path === "/api/account/email/verify") {
+    const user = await requireUser(request, env);
+    if (!user) return error("Сначала войди в аккаунт.", 401);
+    const body = await readBody(request);
+    const email = String(body.email || "").trim().toLowerCase();
+    const code = String(body.code || "").trim();
+    const row = await env.DB.prepare("SELECT * FROM email_codes WHERE user_id=? AND email=? AND purpose='verify' ORDER BY created_at DESC LIMIT 1")
+      .bind(user.id,email).first();
+    if (!row || row.expires_at < Math.floor(Date.now()/1000) || row.attempts >= 5) return error("Код истёк или не найден. Запроси новый код.", 400);
+    const digest = await sha256(email + "|verify|" + code + "|" + row.salt);
+    if (digest !== row.code_hash) {
+      await env.DB.prepare("UPDATE email_codes SET attempts=attempts+1 WHERE user_id=? AND email=? AND purpose='verify'").bind(user.id,email).run();
+      return error("Неверный код подтверждения.", 400);
+    }
+    try {
+      await env.DB.prepare("UPDATE users SET email=?,email_verified_at=? WHERE id=?")
+        .bind(email,new Date().toISOString(),user.id).run();
+    } catch { return error("Эта почта уже используется другим аккаунтом.",409); }
+    await env.DB.prepare("DELETE FROM email_codes WHERE user_id=? AND purpose='verify'").bind(user.id).run();
+    const updated = await env.DB.prepare("SELECT id,username,role,avatar_data,email,email_verified_at FROM users WHERE id=?").bind(user.id).first();
+    return json({ok:true,user:publicUser(updated)});
+  }
+
+  if (method === "POST" && path === "/api/auth/password-reset/request") {
+    const body = await readBody(request);
+    const email = String(body.email || "").trim().toLowerCase();
+    if (validEmail(email)) {
+      const row = await env.DB.prepare("SELECT id FROM users WHERE email=? AND email_verified_at IS NOT NULL").bind(email).first();
+      if (row) {
+        const code = await createEmailCode(email,"reset",row.id);
+        await sendNexoraEmail(email,"Сброс пароля NEXORA",
+          "<div style='font-family:Arial,sans-serif;color:#21152f'><h2>Сброс пароля NEXORA</h2><p>Код для смены пароля:</p><p style='font-size:32px;font-weight:bold;letter-spacing:8px'>" + code + "</p><p>Код действует 10 минут. Если ты не запрашивал сброс, проигнорируй письмо.</p></div>");
+      }
+    }
+    return json({ok:true,message:"Если аккаунт с подтверждённой почтой существует, код отправлен."});
+  }
+
+  if (method === "POST" && path === "/api/auth/password-reset/confirm") {
+    const body = await readBody(request);
+    const email = String(body.email || "").trim().toLowerCase();
+    const code = String(body.code || "").trim();
+    if (!validEmail(email) || !/^\\d{6}$/.test(code) || !validPassword(body.newPassword)) return error("Проверь почту, шестизначный код и новый пароль (минимум 8 символов).");
+    const row = await env.DB.prepare("SELECT user_id,code_hash,salt,attempts,expires_at FROM email_codes WHERE email=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(email).first();
+    if (!row || row.expires_at < Math.floor(Date.now()/1000) || row.attempts >= 5) return error("Код истёк или не найден. Запроси новый.",400);
+    const digest = await sha256(email + "|reset|" + code + "|" + row.salt);
+    if (digest !== row.code_hash) {
+      await env.DB.prepare("UPDATE email_codes SET attempts=attempts+1 WHERE email=? AND purpose='reset'").bind(email).run();
+      return error("Неверный код.",400);
+    }
+    const hash = await passwordHash(body.newPassword);
+    await env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(hash,row.user_id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(row.user_id).run();
+    await env.DB.prepare("DELETE FROM email_codes WHERE email=? AND purpose='reset'").bind(email).run();
+    return json({ok:true,message:"Пароль изменён. Теперь войди с новым паролем."});
   }
 
   if (method === "PATCH" && path === "/api/account/profile") {
