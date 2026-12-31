@@ -11,6 +11,12 @@ function json(data, status = 200, headers = {}) {
 }
 function error(message, status = 400) { return json({ error: message }, status); }
 function toHex(bytes) { return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join(""); }
+function storedPasswordIterations(stored) {
+  const parts = String(stored || "").split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2") return null;
+  const iterations = Number(parts[1]);
+  return Number.isSafeInteger(iterations) && iterations > 0 ? iterations : null;
+}
 function fromHex(value) { return new Uint8Array(value.match(/.{1,2}/g).map(x => parseInt(x, 16))); }
 function randomHex(size) { const bytes = crypto.getRandomValues(new Uint8Array(size)); return toHex(bytes); }
 async function sha256(value) { return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
@@ -25,7 +31,7 @@ async function verifyPassword(password, stored) {
     const parts = stored.split("$");
     if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
     const iterations = Number(parts[1]);
-    if (!Number.isInteger(iterations) || iterations !== PASSWORD_ITERATIONS) return false;
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > PASSWORD_ITERATIONS) return false;
     const salt = fromHex(parts[2]);
     const expected = parts[3];
     const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -133,7 +139,12 @@ async function handleApi(request, env) {
     const username = String(body.username || "").trim();
     const row = await env.DB.prepare("SELECT id,username,username_norm,password_hash,role,avatar_data FROM users WHERE username_norm=?")
       .bind(username.toLocaleLowerCase()).first();
-    if (!row || !(await verifyPassword(String(body.password || ""), row.password_hash))) return error("Неверное имя пользователя или пароль.", 401);
+    if (!row) return error("Неверное имя пользователя или пароль.", 401);
+    const storedIterations = storedPasswordIterations(row.password_hash);
+    if (storedIterations && storedIterations > PASSWORD_ITERATIONS) {
+      return error("Этот аккаунт создан до обновления системы паролей. Открой NEXORA в браузере, где ты уже вошёл, и обнови пароль в разделе «Безопасность». Для старого формата оставь поле «Текущий пароль» пустым, введи новый пароль и сохрани. Затем войди в Chrome с новым паролем.", 409);
+    }
+    if (!(await verifyPassword(String(body.password || ""), row.password_hash))) return error("Неверное имя пользователя или пароль.", 401);
     const promoted = await promoteFirstAccountToCreator(env, row.id);
     if (promoted) row.role = "creator";
     const token = await startSession(env, row.id);
@@ -177,7 +188,14 @@ async function handleApi(request, env) {
     if (!user) return error("Сначала войди в аккаунт.", 401);
     const body = await readBody(request);
     const row = await env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(user.id).first();
-    if (!row || !(await verifyPassword(String(body.currentPassword || ""), row.password_hash))) return error("Текущий пароль указан неверно.", 403);
+    if (!row) return error("Аккаунт не найден.", 404);
+    const storedIterations = storedPasswordIterations(row.password_hash);
+    const legacyPassword = storedIterations !== null && storedIterations > PASSWORD_ITERATIONS;
+    if (legacyPassword) {
+      if (String(body.currentPassword || "")) return error("Для старого формата оставь поле «Текущий пароль» пустым. Активная сессия уже подтверждает доступ к аккаунту.", 403);
+    } else if (!(await verifyPassword(String(body.currentPassword || ""), row.password_hash))) {
+      return error("Текущий пароль указан неверно.", 403);
+    }
     if (!validPassword(body.newPassword)) return error("Новый пароль должен содержать от 8 до 128 символов.");
     const hash = await passwordHash(body.newPassword);
     await env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(hash, user.id).run();
