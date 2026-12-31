@@ -89,3 +89,56 @@ body>header.nx-header,body>main,body>footer.nx-footer{position:relative;z-index:
 @media(max-width:760px){.nx-header{height:68px;padding:0 5%;}.nx-brand{min-width:0}.nx-brand-mark{width:34px;height:34px}.nx-brand-name{font-size:14px}.nx-menu{display:block;order:3}.nx-header-cta{display:none}.nx-nav{position:absolute;top:67px;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:12px 5% 18px;background:rgba(8,3,18,.97);border-bottom:1px solid var(--nx-stroke);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.22s}.nx-nav.open{opacity:1;visibility:visible;transform:translateY(0)}.nx-nav a{padding:13px 15px;font-size:13px}.nx-hero{min-height:650px;display:block;padding:115px 7% 40px}.nx-hero-copy{max-width:560px}.nx-hero-title{font-size:clamp(60px,15vw,88px)}.nx-hero-aside{margin:32px 0 0;max-width:300px}.nx-section{padding:24px 7% 36px}.nx-feature-grid{grid-template-columns:repeat(2,1fr)}.nx-bottom-grid{grid-template-columns:1fr;padding:0 7% 35px}.nx-page-main{padding:105px 7% 50px}.nx-page-grid{grid-template-columns:1fr 1fr}.nx-footer{padding:20px 7%;flex-wrap:wrap}.nx-footer span:last-child{width:100%}}
 @media(max-width:440px){.nx-feature-grid,.nx-page-grid{grid-template-columns:1fr}.nx-feature-card{min-height:120px}.nx-section-head{align-items:flex-start;flex-direction:column}.nx-hero-description{font-size:13px}.nx-actions{align-items:stretch;flex-direction:column}.nx-button{width:100%}.nx-info-panel{padding:21px}.nx-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.ambient-bg,.ambient-bg:before,.ambient-bg:after{animation:none!important}.nx-reveal{opacity:1;transform:none;transition:none}}
+
+
+/* NEXORA visual refinement: photographic clouds and cleaner type */
+body, button, input, textarea { font-family: 'Sora', 'Space Grotesk', sans-serif !important; }
+.nx-brand-name, .nx-nav a, .nx-header-cta, .nx-button, .nx-hero-subtitle,
+.nx-hero-description, .nx-section-title, .nx-feature-card h3, .nx-feature-card p,
+.nx-info-panel, .nx-page-hero, .nx-content-card { font-family: 'Sora', sans-serif !important; }
+.nx-hero-title, .nx-page-hero h1 {
+  font-family: 'Space Grotesk', 'Sora', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.065em !important;
+}
+.nx-hero-title { font-size: clamp(64px, 8.2vw, 116px); line-height: .91; }
+.nx-hero-title span {
+  font-weight: 600;
+  letter-spacing: -.065em;
+  background: linear-gradient(100deg,#ddb9ff 0%,#a63cff 48%,#e9cbff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.nx-brand-name { font-weight: 800; letter-spacing: .07em; }
+.nx-nav a { font-size: 12px; font-weight: 650; }
+.nx-feature-card h3 { font-size: 13px; font-weight: 750; letter-spacing: -.02em; }
+.nx-feature-card p, .nx-info-panel p, .nx-content-card p { font-weight: 400; }
+.ambient-bg {
+  background-image:
+    linear-gradient(90deg,rgba(6,2,15,.76) 0%,rgba(7,3,17,.48) 34%,rgba(7,3,17,.12) 72%,rgba(7,3,17,.28) 100%),
+    linear-gradient(0deg,rgba(7,3,15,.58) 0%,transparent 45%,rgba(5,2,12,.16) 100%),
+    url("/assets/images/nexora-purple-clouds.webp") !important;
+  background-repeat: no-repeat !important;
+  background-size: cover,cover,cover !important;
+  background-position: center,center,center !important;
+  animation: nxPhotoCloudDrift 72s ease-in-out infinite alternate !important;
+}
+.ambient-bg:before {
+  background:
+    radial-gradient(ellipse at 72% 44%,rgba(166,42,255,.18),transparent 34%),
+    radial-gradient(ellipse at 12% 86%,rgba(104,18,182,.15),transparent 40%) !important;
+  opacity: .8;
+}
+.ambient-bg:after {
+  background: linear-gradient(110deg,transparent 26%,rgba(202,151,255,.08) 48%,transparent 69%) !important;
+  opacity: .65;
+}
+@keyframes nxPhotoCloudDrift {
+  0% { background-position:center,center,48% 46%; }
+  100% { background-position:center,center,53% 54%; }
+}
+.nx-feature-card { background:linear-gradient(145deg,rgba(12,5,25,.78),rgba(7,3,17,.68)); }
+.nx-info-panel,.nx-content-card { background:rgba(8,3,19,.77); }
+@media(prefers-reduced-motion:reduce) {
+  .ambient-bg { animation:none !important; }
+}
