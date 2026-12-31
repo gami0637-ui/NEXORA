@@ -481,3 +481,32 @@ body, button, input, textarea { font-family: 'Sora', 'Space Grotesk', sans-serif
   .nx-logout-button{padding:9px 10px;font-size:10px}
   .nx-profile-avatar{width:58px;height:58px;flex-basis:58px}
 }
+
+
+/* Reviews navigation and Owner badge in the global header */
+.nx-nav{gap:4px}
+.nx-nav a{padding:10px 11px}
+.nx-owner-header-badge{
+  flex:0 0 auto;
+  padding:3px 7px;
+  font-size:7px;
+  letter-spacing:.12em;
+  line-height:1.2;
+  box-shadow:0 0 10px rgba(181,87,255,.34);
+}
+.nx-account-link.is-authenticated .nx-account-chevron{display:none}
+.nx-reviews-page{max-width:1280px;margin:0 auto}
+.nx-reviews-page-content{max-width:1160px}
+.nx-reviews-page .nx-reviews-grid{margin-top:18px}
+.nx-reviews-page .nx-review-compose{max-width:760px;margin:26px 0 0}
+.nx-support-card{max-width:850px}
+@media(max-width:1100px){
+  .nx-nav{gap:2px}
+  .nx-nav a{padding:8px 7px;font-size:10px}
+  .nx-header{gap:9px}
+}
+@media(max-width:760px){
+  .nx-nav{gap:5px}
+  .nx-nav a{padding:13px 15px;font-size:13px}
+  .nx-owner-header-badge{font-size:7px;padding:3px 6px}
+}
