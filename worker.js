@@ -158,7 +158,7 @@ async function handleApi(request, env) {
         .bind(id, body.username.trim(), body.username.trim().toLocaleLowerCase(), hash, "user", new Date().toISOString()).run();
     } catch { return error("Это имя пользователя уже занято.", 409); }
     await promoteFirstAccountToCreator(env, id);
-    const createdUser = await env.DB.prepare("SELECT id,username,role,avatar_data FROM users WHERE id=?").bind(id).first();
+    const createdUser = await env.DB.prepare("SELECT id,username,role,avatar_data,email,email_verified_at FROM users WHERE id=?").bind(id).first();
     const token = await startSession(env, id);
     return json({ user: publicUser(createdUser) }, 201, { "Set-Cookie": sessionCookie(token) });
   }
@@ -166,7 +166,7 @@ async function handleApi(request, env) {
   if (method === "POST" && path === "/api/auth/login") {
     const body = await readBody(request);
     const username = String(body.username || "").trim();
-    const row = await env.DB.prepare("SELECT id,username,username_norm,password_hash,role,avatar_data FROM users WHERE username_norm=?")
+    const row = await env.DB.prepare("SELECT id,username,username_norm,password_hash,role,avatar_data,email,email_verified_at FROM users WHERE username_norm=?")
       .bind(username.toLocaleLowerCase()).first();
     if (!row) return error("Неверное имя пользователя или пароль.", 401);
     const storedIterations = storedPasswordIterations(row.password_hash);
