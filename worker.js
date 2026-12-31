@@ -82,6 +82,23 @@ async function requireUser(request, env) {
   const user = await findUser(request, env);
   return user;
 }
+
+// The first registered account is the one-time project owner.
+// No public secret or client-controlled role field is used.
+async function promoteFirstAccountToCreator(env, userId) {
+  const creator = await env.DB.prepare("SELECT id FROM users WHERE role='creator' LIMIT 1").first();
+  if (creator) return false;
+  const first = await env.DB.prepare("SELECT id FROM users ORDER BY created_at ASC, rowid ASC LIMIT 1").first();
+  if (!first || first.id !== userId) return false;
+  try {
+    const result = await env.DB.prepare("UPDATE users SET role='creator' WHERE id=? AND role='user'")
+      .bind(userId).run();
+    return (result.meta?.changes || 0) === 1;
+  } catch {
+    // A competing first-login request may have assigned the unique creator role.
+    return false;
+  }
+}
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -105,8 +122,10 @@ async function handleApi(request, env) {
       await env.DB.prepare("INSERT INTO users (id,username,username_norm,password_hash,role,created_at) VALUES (?,?,?,?,?,?)")
         .bind(id, body.username.trim(), body.username.trim().toLocaleLowerCase(), hash, "user", new Date().toISOString()).run();
     } catch { return error("Это имя пользователя уже занято.", 409); }
+    await promoteFirstAccountToCreator(env, id);
+    const createdUser = await env.DB.prepare("SELECT id,username,role,avatar_data FROM users WHERE id=?").bind(id).first();
     const token = await startSession(env, id);
-    return json({ user: { id, username: body.username.trim(), role: "user", avatarData: null } }, 201, { "Set-Cookie": sessionCookie(token) });
+    return json({ user: publicUser(createdUser) }, 201, { "Set-Cookie": sessionCookie(token) });
   }
 
   if (method === "POST" && path === "/api/auth/login") {
@@ -115,6 +134,8 @@ async function handleApi(request, env) {
     const row = await env.DB.prepare("SELECT id,username,username_norm,password_hash,role,avatar_data FROM users WHERE username_norm=?")
       .bind(username.toLocaleLowerCase()).first();
     if (!row || !(await verifyPassword(String(body.password || ""), row.password_hash))) return error("Неверное имя пользователя или пароль.", 401);
+    const promoted = await promoteFirstAccountToCreator(env, row.id);
+    if (promoted) row.role = "creator";
     const token = await startSession(env, row.id);
     return json({ user: publicUser(row) }, 200, { "Set-Cookie": sessionCookie(token) });
   }
@@ -127,7 +148,10 @@ async function handleApi(request, env) {
 
   if (method === "GET" && path === "/api/auth/me") {
     const user = await requireUser(request, env);
-    return user ? json({ user: publicUser(user) }) : error("Не выполнен вход.", 401);
+    if (!user) return error("Не выполнен вход.", 401);
+    const promoted = await promoteFirstAccountToCreator(env, user.id);
+    if (promoted) user.role = "creator";
+    return json({ user: publicUser(user) });
   }
 
   if (method === "PATCH" && path === "/api/account/profile") {
