@@ -41,3 +41,5 @@ CREATE TABLE IF NOT EXISTS app_settings (
 );
 INSERT OR IGNORE INTO app_settings (setting_key,setting_value,updated_at)
 VALUES ('latest_version','В разработке',datetime('now'));
+INSERT OR IGNORE INTO app_settings (setting_key,setting_value,updated_at)
+VALUES ('download_url','',datetime('now'));
