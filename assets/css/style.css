@@ -22,3 +22,51 @@
 .inner-page{padding-top:88px}
 @media(max-width:620px){.page-hero{min-height:410px;padding:115px 8% 65px}.page-title{font-size:clamp(48px,13vw,75px)}}
 @media(prefers-reduced-motion:reduce){.ambient-bg:before,.ambient-bg:after{animation:none}}
+
+
+/* FIX: keep the animated purple cloud background visible behind every page */
+html { background: #08050f; }
+body { background: transparent; position: relative; min-height: 100vh; }
+.ambient-bg {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 52% 42%, #24103b 0%, #10091b 48%, #08050f 100%);
+}
+body > main, body > .footer { position: relative; z-index: 1; }
+.ambient-bg:before, .ambient-bg:after {
+  z-index: 1;
+  filter: blur(54px);
+  opacity: 1;
+}
+.ambient-bg:before {
+  width: 82vw;
+  height: 55vw;
+  min-height: 420px;
+  left: -22vw;
+  top: 8vh;
+  background:
+    radial-gradient(ellipse at 30% 45%, #a855f788 0%, transparent 33%),
+    radial-gradient(ellipse at 58% 52%, #7e22ce99 0%, transparent 38%),
+    radial-gradient(ellipse at 72% 35%, #9333ea66 0%, transparent 34%),
+    radial-gradient(ellipse at 45% 65%, #6d28d955 0%, transparent 58%);
+  animation: cloudFlowOne 30s ease-in-out infinite alternate;
+}
+.ambient-bg:after {
+  width: 88vw;
+  height: 60vw;
+  min-height: 460px;
+  right: -25vw;
+  top: 23vh;
+  background:
+    radial-gradient(ellipse at 40% 40%, #8b5cf699 0%, transparent 34%),
+    radial-gradient(ellipse at 65% 55%, #7e22ce88 0%, transparent 40%),
+    radial-gradient(ellipse at 30% 68%, #c084fc55 0%, transparent 34%),
+    radial-gradient(ellipse at 58% 35%, #581c8777 0%, transparent 58%);
+  animation: cloudFlowTwo 36s ease-in-out infinite alternate;
+}
+.ambient-orb { z-index: 2; filter: blur(100px); }
+.ambient-grid { z-index: 3; opacity: .38; }
+@media (max-width: 620px) {
+  .ambient-bg:before { width: 125vw; height: 95vw; left: -48vw; top: 7vh; }
+  .ambient-bg:after { width: 130vw; height: 100vw; right: -55vw; top: 35vh; }
+}
