@@ -37,6 +37,7 @@
       <h2>Аккаунт NEXORA</h2>
       <p>Войди в существующий аккаунт или зарегистрируй новый.</p>
     </div>
+    <p class="nx-backend-note" data-backend-notice hidden role="status"></p>
     <div class="nx-auth-tabs">
       <button class="nx-auth-tab active" type="button" data-auth-mode="login">Войти</button>
       <button class="nx-auth-tab" type="button" data-auth-mode="register">Регистрация</button>
@@ -113,6 +114,8 @@
         <h3>Версия приложения</h3>
         <p>Текущая версия: <strong data-public-version>В разработке</strong>. Здесь меняется версия, отображаемая на сайте.</p>
         <label>Новая версия<input data-version-input type="text" maxlength="24" required placeholder="Например, 1.0.0"></label>
+        <label>Ссылка на установщик (HTTPS)<input data-download-url type="url" placeholder="https://..."></label>
+        <small class="nx-field-hint">Ссылка будет показана на странице «Лаунчер». Сам установщик нужно предварительно загрузить в релизы.</small>
         <button class="nx-button nx-button-primary" type="submit">Обновить версию</button>
         <p class="nx-form-message" data-version-message role="status"></p>
       </form>
