@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080311">
+  <meta name="description" content="Аккаунт NEXORA Launcher">
+  <title>Аккаунты — NEXORA Launcher</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="nx-site">
+<div class="ambient-bg" aria-hidden="true"></div>
+<header class="nx-header">
+  <a class="nx-brand" href="index.html"><span class="nx-brand-mark">N</span><span class="nx-brand-name">NEXORA<small>LAUNCHER</small></span></a>
+  <button class="nx-menu" aria-label="Открыть меню" aria-expanded="false">☰</button>
+  <nav class="nx-nav">
+    <a href="index.html"><span class="nx-nav-icon">⌂</span>Главная</a>
+    <a href="launcher.html"><span class="nx-nav-icon">⇩</span>Лаунчер</a>
+    <a href="features.html"><span class="nx-nav-icon">✦</span>Возможности</a>
+    <a href="about.html"><span class="nx-nav-icon">ⓘ</span>О проекте</a>
+    <a href="contact.html"><span class="nx-nav-icon">◉</span>Поддержка</a>
+  </nav>
+  <a class="nx-account-link is-active" href="accounts.html" data-account-link><span>♙</span><span data-account-link-label>Аккаунты</span></a>
+  <a class="nx-header-cta" href="launcher.html">Лаунчер ↗</a>
+</header>
+
+<main class="nx-page-main nx-account-page">
+  <section class="nx-page-hero">
+    <span class="nx-status">NEXORA / ACCOUNT</span>
+    <h1>ТВОЙ ПРОФИЛЬ.<br><span>ТВОЙ МИР.</span></h1>
+    <p>Создай аккаунт NEXORA, настрой профиль и получи доступ к функциям сообщества.</p>
+  </section>
+
+  <section class="nx-account-card" data-auth-panel>
+    <div class="nx-account-intro">
+      <div class="nx-feature-icon">♙</div>
+      <h2>Аккаунт NEXORA</h2>
+      <p>Войди в существующий аккаунт или зарегистрируй новый.</p>
+    </div>
+    <div class="nx-auth-tabs">
+      <button class="nx-auth-tab active" type="button" data-auth-mode="login">Войти</button>
+      <button class="nx-auth-tab" type="button" data-auth-mode="register">Регистрация</button>
+    </div>
+    <form class="nx-form" data-login-form>
+      <label>Имя пользователя<input name="username" type="text" minlength="3" maxlength="20" autocomplete="username" required placeholder="Твоё имя"></label>
+      <label>Пароль<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="Твой пароль"></label>
+      <button class="nx-button nx-button-primary" type="submit">Войти в аккаунт <span>→</span></button>
+    </form>
+    <form class="nx-form" data-register-form hidden>
+      <label>Имя пользователя<input name="username" type="text" minlength="3" maxlength="20" autocomplete="username" required placeholder="Например, NexoraPlayer"></label>
+      <small class="nx-field-hint">3–20 букв, цифр или символов _.</small>
+      <label>Пароль<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="Минимум 8 символов"></label>
+      <button class="nx-button nx-button-primary" type="submit">Создать аккаунт <span>→</span></button>
+    </form>
+    <p class="nx-form-message" data-auth-message role="status"></p>
+
+    <details class="nx-creator-setup">
+      <summary>Первоначальная настройка Создателя</summary>
+      <p>Этот раздел нужен только владельцу проекта после подключения Cloudflare D1. Ключ настройки должен быть добавлен в секреты Worker.</p>
+      <form class="nx-form" data-creator-setup-form>
+        <label>Ключ настройки<input name="setupKey" type="password" autocomplete="off" required placeholder="Секрет CREATOR_SETUP_KEY"></label>
+        <label>Имя Создателя<input name="username" type="text" minlength="3" maxlength="20" required placeholder="Имя пользователя"></label>
+        <label>Пароль Создателя<input name="password" type="password" minlength="8" maxlength="128" required placeholder="Минимум 8 символов"></label>
+        <button class="nx-button nx-button-ghost" type="submit">Создать аккаунт Создателя</button>
+      </form>
+      <p class="nx-form-message" data-setup-message role="status"></p>
+    </details>
+  </section>
+
+  <section class="nx-account-card" data-profile-panel hidden>
+    <div class="nx-profile-heading">
+      <div class="nx-profile-identity">
+        <img class="nx-profile-avatar" data-current-avatar alt="Аватар пользователя">
+        <div><span class="nx-status" data-current-role>Пользователь</span><h2 data-current-username>Аккаунт</h2></div>
+      </div>
+      <button class="nx-small-button" type="button" data-logout>Выйти</button>
+    </div>
+    <div class="nx-profile-grid">
+      <form class="nx-form" data-profile-form>
+        <h3>Настройки профиля</h3>
+        <label>Имя пользователя<input data-profile-username type="text" minlength="3" maxlength="20" required></label>
+        <label>Аватар<input data-avatar-input type="file" accept="image/*"></label>
+        <small class="nx-field-hint">Изображение будет обрезано до квадрата 256 × 256.</small>
+        <button class="nx-button nx-button-primary" type="submit">Сохранить профиль</button>
+        <p class="nx-form-message" data-profile-message role="status"></p>
+      </form>
+      <form class="nx-form" data-password-form>
+        <h3>Смена пароля</h3>
+        <label>Текущий пароль<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+        <label>Новый пароль<input name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+        <button class="nx-button nx-button-ghost" type="submit">Изменить пароль</button>
+        <p class="nx-form-message" data-password-message role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="nx-account-card nx-admin-panel" data-admin-panel hidden>
+    <div class="nx-section-head"><div><span class="nx-status">УПРАВЛЕНИЕ NEXORA</span><h2 class="nx-section-title">Панель управления</h2></div><span class="nx-admin-role" data-version-label></span></div>
+
+    <div class="nx-admin-tools" data-role-tools hidden>
+      <form class="nx-form nx-admin-tool" data-role-form>
+        <h3>Назначение ролей</h3>
+        <p>Только Создатель может назначать администраторов и модераторов.</p>
+        <label>Имя пользователя<input name="username" required placeholder="Имя существующего пользователя"></label>
+        <label>Роль<select name="role"><option value="admin">Администратор</option><option value="moderator">Модератор</option><option value="user">Обычный пользователь</option></select></label>
+        <button class="nx-button nx-button-primary" type="submit">Сохранить роль</button>
+        <p class="nx-form-message" data-role-message role="status"></p>
+      </form>
+    </div>
+
+    <div class="nx-admin-tools" data-version-tools hidden>
+      <form class="nx-form nx-admin-tool" data-version-form>
+        <h3>Версия приложения</h3>
+        <p>Текущая версия: <strong data-public-version>В разработке</strong>. Здесь меняется версия, отображаемая на сайте.</p>
+        <label>Новая версия<input data-version-input type="text" maxlength="24" required placeholder="Например, 1.0.0"></label>
+        <button class="nx-button nx-button-primary" type="submit">Обновить версию</button>
+        <p class="nx-form-message" data-version-message role="status"></p>
+      </form>
+    </div>
+
+    <div class="nx-moderation">
+      <h3>Модерация отзывов</h3>
+      <p>Проверяй отзывы сообщества: публикуй подходящие или отклоняй нарушающие правила.</p>
+      <div class="nx-moderation-list" data-moderation-list>Загружаем отзывы…</div>
+    </div>
+  </section>
+</main>
+
+<footer class="nx-footer"><a class="nx-footer-brand" href="index.html"><b>N</b> NEXORA Launcher</a><span>© 2026 NEXORA Launcher</span><span>Аккаунт и сообщество</span></footer>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/account.js"></script>
+</body>
+</html>
