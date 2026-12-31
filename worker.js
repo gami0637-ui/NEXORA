@@ -1,6 +1,7 @@
 const COOKIE_NAME = "nx_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
-const PASSWORD_ITERATIONS = 310000;
+// Cloudflare Workers Web Crypto currently rejects PBKDF2 values above 100,000.
+const PASSWORD_ITERATIONS = 100000;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -24,7 +25,7 @@ async function verifyPassword(password, stored) {
     const parts = stored.split("$");
     if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
     const iterations = Number(parts[1]);
-    if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 600000) return false;
+    if (!Number.isInteger(iterations) || iterations !== PASSWORD_ITERATIONS) return false;
     const salt = fromHex(parts[2]);
     const expected = parts[3];
     const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
