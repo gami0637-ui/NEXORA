@@ -1,37 +1,37 @@
-// NEXORA interface interactions
-const menuButton = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav');
-if (menuButton && nav) {
-  menuButton.addEventListener('click', () => {
-    const opened = nav.classList.toggle('open');
-    menuButton.setAttribute('aria-expanded', String(opened));
+
+/* NEXORA navigation, reveal effects and subtle cloud parallax */
+const menuButton=document.querySelector('.nx-menu');
+const nav=document.querySelector('.nx-nav');
+if(menuButton&&nav){
+  menuButton.addEventListener('click',()=>{
+    const open=nav.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded',String(open));
   });
-  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
     nav.classList.remove('open');
-    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-expanded','false');
   }));
 }
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
+const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
       entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+      revealObserver.unobserve(entry.target);
     }
   });
-}, {threshold: 0.12});
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-const glow = document.querySelector('.cursor-glow');
-if (glow && window.matchMedia('(hover: hover)').matches) {
-  window.addEventListener('pointermove', e => {
-    glow.style.left = e.clientX + 'px';
-    glow.style.top = e.clientY + 'px';
-  });
+},{threshold:.12});
+document.querySelectorAll('.nx-reveal').forEach(el=>revealObserver.observe(el));
+const world=document.querySelector('.ambient-bg');
+if(world&&window.matchMedia('(hover:hover) and (pointer:fine)').matches&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let frame=0;
+  window.addEventListener('pointermove',event=>{
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      const x=(event.clientX/window.innerWidth-.5)*-10;
+      const y=(event.clientY/window.innerHeight-.5)*-8;
+      world.style.setProperty('--nx-pointer-x',x+'px');
+      world.style.setProperty('--nx-pointer-y',y+'px');
+      frame=0;
+    });
+  },{passive:true});
 }
-const form = document.querySelector('#contact-form');
-if (form) form.addEventListener('submit', e => {
-  e.preventDefault();
-  const note = document.querySelector('#form-note');
-  note.textContent = 'THANK YOU — THIS IS A DEMO. CONNECT A FORM SERVICE TO RECEIVE MESSAGES.';
-  note.style.color = '#d8dde3';
-  form.reset();
-});
