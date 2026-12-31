@@ -222,3 +222,6 @@ body, button, input, textarea { font-family: 'Sora', 'Space Grotesk', sans-serif
   .nx-moderation-title{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.nx-account-link,.nx-auth-tab,.nx-small-button{transition:none}}
+
+.nx-backend-note{margin:0 auto 20px;max-width:480px;padding:12px 14px;border:1px solid rgba(242,184,93,.45);border-radius:12px;background:rgba(92,48,8,.23);color:#f4d59c;font-size:12px;line-height:1.65}
+[data-download-link][hidden]{display:none!important}
