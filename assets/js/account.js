@@ -59,8 +59,6 @@
       return;
     }
     if ($("[data-current-username]")) $("[data-current-username]").textContent = me.username;
-    if ($("[data-email-status]")) $("[data-email-status]").textContent = me.emailVerified ? "Подтверждена: " + me.email : (me.email ? "Не подтверждена: " + me.email : "Почта не привязана.");
-    if ($("[data-email-form] input[name=email]")) $("[data-email-form] input[name=email]").value = me.email || "";
     if ($("[data-profile-username]")) $("[data-profile-username]").value = me.username;
     if ($("[data-current-role]")) $("[data-current-role]").textContent = roleLabel(me.role);
     if ($("[data-owner-badge]")) $("[data-owner-badge]").hidden = me.role !== "creator";
@@ -235,43 +233,6 @@
       await call("/api/account/password","PUT",{currentPassword:form.get("currentPassword"),newPassword:form.get("newPassword")});
       password.reset(); note("[data-password-message]","Пароль изменён.");
     } catch (e) { note("[data-password-message]",e.message,true); }
-  });
-  const emailForm = $("[data-email-form]");
-  if (emailForm) emailForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    const email = new FormData(emailForm).get("email");
-    try {
-      await call("/api/account/email/request","POST",{email});
-      note("[data-email-message]","Код отправлен. Введи его ниже.");
-    } catch (e) { note("[data-email-message]",e.message,true); }
-  });
-  if ($("[data-email-verify]")) $("[data-email-verify]").addEventListener("click", async () => {
-    const form = new FormData(emailForm);
-    try {
-      const data = await call("/api/account/email/verify","POST",{email:form.get("email"),code:form.get("code")});
-      setUser(data.user); note("[data-email-message]","Почта подтверждена!");
-    } catch (e) { note("[data-email-message]",e.message,true); }
-  });
-  const resetRequest = $("[data-reset-request-form]");
-  if (resetRequest) resetRequest.addEventListener("submit", async event => {
-    event.preventDefault();
-    try {
-      const email = new FormData(resetRequest).get("email");
-      await call("/api/auth/password-reset/request","POST",{email});
-      note("[data-reset-request-message]","Если почта подтверждена и доступна в тестовом Resend, код отправлен.");
-      const confirm = $("[data-reset-confirm-form]");
-      if (confirm) confirm.dataset.email = email;
-    } catch (e) { note("[data-reset-request-message]",e.message,true); }
-  });
-  const resetConfirm = $("[data-reset-confirm-form]");
-  if (resetConfirm) resetConfirm.addEventListener("submit", async event => {
-    event.preventDefault();
-    const form = new FormData(resetConfirm);
-    const email = resetRequest ? new FormData(resetRequest).get("email") : "";
-    try {
-      const data = await call("/api/auth/password-reset/confirm","POST",{email,code:form.get("code"),newPassword:form.get("newPassword")});
-      resetConfirm.reset(); note("[data-reset-confirm-message]",data.message);
-    } catch (e) { note("[data-reset-confirm-message]",e.message,true); }
   });
   const roles = $("[data-role-form]");
   if (roles) roles.addEventListener("submit", async event => {
