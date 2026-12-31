@@ -70,3 +70,31 @@ body > main, body > .footer { position: relative; z-index: 1; }
   .ambient-bg:before { width: 125vw; height: 95vw; left: -48vw; top: 7vh; }
   .ambient-bg:after { width: 130vw; height: 100vw; right: -55vw; top: 35vh; }
 }
+
+
+/* NEXORA: real volumetric purple cloud wallpaper */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #08050f;
+  background-image:
+    linear-gradient(180deg, rgba(8, 4, 18, .34), rgba(8, 4, 18, .42)),
+    url("/assets/images/nexora-purple-clouds.webp");
+  background-repeat: no-repeat;
+  background-size: cover, 112% 112%;
+  background-position: center, 48% 48%;
+  animation: cloudWallpaperMove 58s ease-in-out infinite alternate;
+}
+.ambient-bg:before,
+.ambient-bg:after { content: none !important; display: none !important; }
+.ambient-orb { display: none !important; }
+.ambient-grid { opacity: .16; }
+@keyframes cloudWallpaperMove {
+  0% { background-position: center, 46% 44%; }
+  100% { background-position: center, 56% 58%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bg { animation: none; }
+}
