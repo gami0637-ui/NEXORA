@@ -1,0 +1,16 @@
+name = "nexora-launcher"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexora-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# In Cloudflare Workers > Settings > Variables and Secrets,
+# add CREATOR_SETUP_KEY as a SECRET. Do not commit its value here.
