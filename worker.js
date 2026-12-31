@@ -126,7 +126,7 @@ async function handleApi(request, env) {
     }
   }
   function validEmail(value) {
-    return typeof value === "string" && value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.trim());
+    return typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
   }
   async function createEmailCode(email, purpose, userId) {
     const recent = await env.DB.prepare("SELECT created_at FROM email_codes WHERE email=? AND purpose=? AND created_at>? ORDER BY created_at DESC LIMIT 1")
@@ -249,7 +249,7 @@ async function handleApi(request, env) {
     const body = await readBody(request);
     const email = String(body.email || "").trim().toLowerCase();
     const code = String(body.code || "").trim();
-    if (!validEmail(email) || !/^\\d{6}$/.test(code) || !validPassword(body.newPassword)) return error("Проверь почту, шестизначный код и новый пароль (минимум 8 символов).");
+    if (!validEmail(email) || !/^\d{6}$/.test(code) || !validPassword(body.newPassword)) return error("Проверь почту, шестизначный код и новый пароль (минимум 8 символов).");
     const row = await env.DB.prepare("SELECT user_id,code_hash,salt,attempts,expires_at FROM email_codes WHERE email=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(email).first();
     if (!row || row.expires_at < Math.floor(Date.now()/1000) || row.attempts >= 5) return error("Код истёк или не найден. Запроси новый.",400);
     const digest = await sha256(email + "|reset|" + code + "|" + row.salt);
