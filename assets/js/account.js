@@ -47,6 +47,7 @@
     if ($("[data-current-username]")) $("[data-current-username]").textContent = me.username;
     if ($("[data-profile-username]")) $("[data-profile-username]").value = me.username;
     if ($("[data-current-role]")) $("[data-current-role]").textContent = roleLabel(me.role);
+    if ($("[data-owner-badge]")) $("[data-owner-badge]").hidden = me.role !== "creator";
     if ($("[data-current-avatar]")) {
       avatarData = me.avatarData || null;
       $("[data-current-avatar]").src = avatarData || initialAvatar(me.username);
@@ -67,6 +68,13 @@
     parent.append(el);
     return el;
   }
+  function addOwnerBadge(parent, role) {
+    if (role !== "creator") return;
+    const badge = document.createElement("span");
+    badge.className = "nx-owner-badge";
+    badge.textContent = "Owner";
+    parent.append(badge);
+  }
   async function loadReviews() {
     const list = $("[data-reviews-list]");
     if (!list) return;
@@ -85,6 +93,7 @@
         img.src = review.avatar_data || initialAvatar(review.username);
         head.append(img);
         addText(head,"strong","",review.username);
+        addOwnerBadge(head, review.role);
         addText(head,"span","nx-review-rating","★".repeat(Number(review.rating)));
         card.append(head);
         addText(card,"p","",review.body);
@@ -106,6 +115,7 @@
         const heading = document.createElement("div");
         heading.className = "nx-moderation-title";
         addText(heading,"strong","",review.username + " · " + "★".repeat(Number(review.rating)));
+        addOwnerBadge(heading, review.role);
         addText(heading,"span","nx-status",({pending:"На проверке",approved:"Опубликован",rejected:"Отклонён"})[review.status]);
         card.append(heading);
         addText(card,"p","",review.body);
