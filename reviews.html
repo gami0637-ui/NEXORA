@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080311">
+  <meta name="description" content="Отзывы сообщества NEXORA Launcher">
+  <title>Отзывы — NEXORA Launcher</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="nx-site">
+<div class="ambient-bg" aria-hidden="true"></div>
+<header class="nx-header">
+  <a class="nx-brand" href="index.html"><span class="nx-brand-mark">N</span><span class="nx-brand-name">NEXORA<small>LAUNCHER</small></span></a>
+  <button class="nx-menu" aria-label="Открыть меню" aria-expanded="false">☰</button>
+  <nav class="nx-nav">
+    <a href="index.html"><span class="nx-nav-icon">⌂</span>Главная</a>
+    <a href="launcher.html"><span class="nx-nav-icon">⇩</span>Лаунчер</a>
+    <a href="features.html"><span class="nx-nav-icon">✦</span>Возможности</a>
+    <a href="about.html"><span class="nx-nav-icon">ⓘ</span>О проекте</a>
+    <a href="contact.html"><span class="nx-nav-icon">◉</span>Поддержка</a>
+    <a class="active" href="reviews.html"><span class="nx-nav-icon">★</span>Отзывы</a>
+  </nav>
+  <a class="nx-account-link" href="accounts.html" data-account-link aria-label="Аккаунты">
+    <span class="nx-account-symbol" data-account-symbol>♙</span>
+    <img class="nx-header-avatar" data-header-avatar alt="" hidden>
+    <span class="nx-account-link-label" data-account-link-label>Аккаунты</span>
+    <span class="nx-owner-badge nx-owner-header-badge" data-header-owner hidden>Owner</span>
+    <span class="nx-account-chevron" aria-hidden="true">↗</span>
+  </a>
+  <a class="nx-header-cta" href="launcher.html">Лаунчер ↗</a>
+</header>
+<main class="nx-page-main nx-reviews-page">
+  <section class="nx-page-hero">
+    <span class="nx-status">NEXORA / COMMUNITY</span>
+    <h1>МНЕНИЕ КАЖДОГО<br><span>ИМЕЕТ ЗНАЧЕНИЕ.</span></h1>
+    <p>Читайте отзывы игроков и делитесь своим мнением о NEXORA Launcher.</p>
+  </section>
+  <section class="nx-reviews-section nx-reviews-page-content">
+    <div class="nx-section-head">
+      <div><span class="nx-status">COMMUNITY</span><h2 class="nx-section-title">Отзывы игроков</h2></div>
+      <a class="nx-section-link" href="accounts.html">Мой аккаунт →</a>
+    </div>
+    <div class="nx-reviews-grid" data-reviews-list><p class="nx-muted-note">Загружаем отзывы…</p></div>
+    <div class="nx-review-compose nx-account-card">
+      <div data-review-signin>
+        <h3>Хочешь оставить отзыв?</h3>
+        <p>Войди или зарегистрируйся в аккаунте NEXORA, чтобы поделиться впечатлением.</p>
+        <a class="nx-button nx-button-ghost" href="accounts.html">Перейти к аккаунту →</a>
+      </div>
+      <form class="nx-form" data-review-form hidden>
+        <h3>Оставить отзыв</h3>
+        <label>Оценка
+          <select name="rating">
+            <option value="5">★★★★★ — Отлично</option>
+            <option value="4">★★★★☆ — Хорошо</option>
+            <option value="3">★★★☆☆ — Нормально</option>
+            <option value="2">★★☆☆☆ — Есть проблемы</option>
+            <option value="1">★☆☆☆☆ — Плохо</option>
+          </select>
+        </label>
+        <label>Твой отзыв
+          <textarea name="body" minlength="10" maxlength="600" rows="4" required placeholder="Расскажи, что думаешь о NEXORA…"></textarea>
+        </label>
+        <button class="nx-button nx-button-primary" type="submit">Отправить на проверку <span>→</span></button>
+        <p class="nx-form-message" data-review-message role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="nx-footer">
+  <a class="nx-footer-brand" href="index.html"><b>N</b> NEXORA Launcher</a>
+  <span>© 2026 NEXORA Launcher</span>
+  <span>Сообщество NEXORA</span>
+</footer>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/account.js"></script>
+</body>
+</html>
