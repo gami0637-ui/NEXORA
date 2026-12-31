@@ -13,12 +13,6 @@ function toHex(bytes) { return Array.from(new Uint8Array(bytes), b => b.toString
 function fromHex(value) { return new Uint8Array(value.match(/.{1,2}/g).map(x => parseInt(x, 16))); }
 function randomHex(size) { const bytes = crypto.getRandomValues(new Uint8Array(size)); return toHex(bytes); }
 async function sha256(value) { return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
-function constantTimeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 async function passwordHash(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -99,24 +93,6 @@ async function handleApi(request, env) {
     const row = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='latest_version'").first();
     const link = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='download_url'").first();
     return json({ version: row?.setting_value || "В разработке", downloadUrl: link?.setting_value || "" });
-  }
-
-  if (method === "POST" && path === "/api/setup/creator") {
-    const user = await requireUser(request, env);
-    if (!user) return error("Сначала зарегистрируйся или войди в свой обычный аккаунт.", 401);
-    if (user.role !== "user") return error("Эту первоначальную настройку можно выполнить только из обычного аккаунта.", 403);
-    const body = await readBody(request);
-    if (!env.CREATOR_SETUP_KEY) return error("Ключ первоначальной настройки не задан в Cloudflare.", 503);
-    if (!constantTimeEqual(String(body.setupKey || ""), env.CREATOR_SETUP_KEY)) return error("Неверный ключ настройки.", 403);
-    const existing = await env.DB.prepare("SELECT id FROM users WHERE role='creator' LIMIT 1").first();
-    if (existing) return error("Роль Создателя уже назначена. Повторная настройка закрыта.", 409);
-    try {
-      await env.DB.prepare("UPDATE users SET role='creator' WHERE id=? AND role='user'").bind(user.id).run();
-    } catch {
-      return error("Не удалось назначить роль. Возможно, Создатель уже назначен.", 409);
-    }
-    const updated = await env.DB.prepare("SELECT id,username,role,avatar_data FROM users WHERE id=?").bind(user.id).first();
-    return json({ user: publicUser(updated) });
   }
 
   if (method === "POST" && path === "/api/auth/register") {
