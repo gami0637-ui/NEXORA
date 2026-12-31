@@ -33,7 +33,19 @@
   }
   function setUser(user) {
     me = user || null;
-    all("[data-account-link-label]").forEach(el => el.textContent = me ? "Аккаунт" : "Аккаунты");
+    all("[data-account-link]").forEach(link => {
+      const label = link.querySelector("[data-account-link-label]");
+      const symbol = link.querySelector("[data-account-symbol]");
+      const avatar = link.querySelector("[data-header-avatar]");
+      if (label) label.textContent = me ? me.username : "Аккаунты";
+      if (symbol) symbol.hidden = !!me;
+      if (avatar) {
+        avatar.hidden = !me;
+        if (me) avatar.src = me.avatarData || initialAvatar(me.username);
+      }
+      link.setAttribute("aria-label", me ? "Аккаунт " + me.username : "Аккаунты");
+      link.classList.toggle("is-authenticated", !!me);
+    });
     const auth = $("[data-auth-panel]");
     const profile = $("[data-profile-panel]");
     if (auth) auth.hidden = !!me;
