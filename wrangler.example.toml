@@ -13,5 +13,3 @@ binding = "DB"
 database_name = "nexora-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
-# In Cloudflare Workers > Settings > Variables and Secrets,
-# add CREATOR_SETUP_KEY as a SECRET. Do not commit its value here.
