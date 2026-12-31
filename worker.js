@@ -97,7 +97,8 @@ async function handleApi(request, env) {
 
   if (method === "GET" && path === "/api/version") {
     const row = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='latest_version'").first();
-    return json({ version: row?.setting_value || "В разработке" });
+    const link = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='download_url'").first();
+    return json({ version: row?.setting_value || "В разработке", downloadUrl: link?.setting_value || "" });
   }
 
   if (method === "POST" && path === "/api/setup/creator") {
@@ -253,9 +254,17 @@ async function handleApi(request, env) {
     const body = await readBody(request);
     const version = String(body.version || "").trim();
     if (!/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,23}$/.test(version)) return error("Укажи корректную версию, например 1.0.0.");
+    const downloadUrl = String(body.downloadUrl || "").trim();
+    if (downloadUrl) {
+      try { if (new URL(downloadUrl).protocol !== "https:") return error("Ссылка на установщик должна начинаться с https://."); }
+      catch { return error("Укажи корректную ссылку на установщик."); }
+    }
+    const updatedAt = new Date().toISOString();
     await env.DB.prepare("INSERT INTO app_settings (setting_key,setting_value,updated_at) VALUES ('latest_version',?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at")
-      .bind(version, new Date().toISOString()).run();
-    return json({ version });
+      .bind(version, updatedAt).run();
+    await env.DB.prepare("INSERT INTO app_settings (setting_key,setting_value,updated_at) VALUES ('download_url',?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at")
+      .bind(downloadUrl, updatedAt).run();
+    return json({ version, downloadUrl });
   }
 
   return error("API-маршрут не найден.", 404);
