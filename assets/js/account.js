@@ -174,7 +174,7 @@
     try {
       const data = await call("/api/auth/register","POST",{username:form.get("username"),password:form.get("password")});
       setUser(data.user); register.reset();
-      note("[data-profile-message]","Аккаунт создан. Добро пожаловать!");
+      note("[data-profile-message]",data.user.role === "creator" ? "Добро пожаловать! Это первый аккаунт NEXORA — у тебя права Owner." : "Аккаунт создан. Добро пожаловать!");
     } catch (e) { note("[data-auth-message]",e.message,true); }
   });
   const login = $("[data-login-form]");
@@ -184,6 +184,7 @@
     try {
       const data = await call("/api/auth/login","POST",{username:form.get("username"),password:form.get("password")});
       setUser(data.user); login.reset();
+      if (data.user.role === "creator") note("[data-profile-message]","Добро пожаловать обратно, Owner NEXORA!");
     } catch (e) { note("[data-auth-message]",e.message,true); }
   });
   if ($("[data-logout]")) $("[data-logout]").addEventListener("click", async () => {
