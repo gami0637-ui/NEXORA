@@ -43,6 +43,8 @@
         avatar.hidden = !me;
         if (me) avatar.src = me.avatarData || initialAvatar(me.username);
       }
+      const ownerBadge = link.querySelector("[data-header-owner]");
+      if (ownerBadge) ownerBadge.hidden = !me || me.role !== "creator";
       link.setAttribute("aria-label", me ? "Аккаунт " + me.username : "Аккаунты");
       link.classList.toggle("is-authenticated", !!me);
     });
