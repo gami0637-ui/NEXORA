@@ -85,9 +85,9 @@
       </form>
       <form class="nx-form nx-settings-card" data-password-form>
         <div class="nx-settings-card-heading"><span class="nx-settings-icon">⌑</span><div><h3>Безопасность</h3><p>Обновление пароля аккаунта</p></div></div>
-        <label>Текущий пароль<input name="currentPassword" type="password" autocomplete="current-password" required placeholder="Введи текущий пароль"></label>
+        <label>Текущий пароль<input name="currentPassword" type="password" autocomplete="current-password" placeholder="Для старого формата оставь пустым"></label>
         <label>Новый пароль<input name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="Минимум 8 символов"></label>
-        <small class="nx-field-hint">Используй уникальный пароль, который не применяешь на других сайтах.</small>
+        <small class="nx-field-hint">Для обычного обновления введи текущий пароль. Если этот аккаунт был создан до обновления системы паролей, оставь поле текущего пароля пустым: действующая сессия подтвердит доступ. Используй уникальный новый пароль.</small>
         <button class="nx-button nx-button-ghost" type="submit">Обновить пароль <span>↗</span></button>
         <p class="nx-form-message" data-password-message role="status"></p>
       </form>
