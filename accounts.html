@@ -57,28 +57,38 @@
 
   </section>
 
-  <section class="nx-account-card" data-profile-panel hidden>
+  <section class="nx-account-card nx-profile-dashboard" data-profile-panel hidden>
     <div class="nx-profile-heading">
       <div class="nx-profile-identity">
         <img class="nx-profile-avatar" data-current-avatar alt="Аватар пользователя">
-        <div><span class="nx-status" data-current-role>Пользователь</span><div class="nx-account-name-line"><h2 data-current-username>Аккаунт</h2><span class="nx-owner-badge" data-owner-badge hidden>OWNER</span></div></div>
+        <div class="nx-profile-welcome">
+          <span class="nx-profile-overline">ЛИЧНЫЙ КАБИНЕТ</span>
+          <div class="nx-account-name-line"><h2 data-current-username>Аккаунт</h2><span class="nx-owner-badge" data-owner-badge hidden>OWNER</span></div>
+          <div class="nx-profile-badges"><span class="nx-status" data-current-role>Пользователь</span><span class="nx-profile-active"><i></i> Аккаунт активен</span></div>
+        </div>
       </div>
-      <button class="nx-small-button" type="button" data-logout>Выйти</button>
+      <button class="nx-small-button nx-logout-button" type="button" data-logout><span>↗</span> Выйти</button>
+    </div>
+    <div class="nx-profile-divider"></div>
+    <div class="nx-settings-intro">
+      <div><span class="nx-status">НАСТРОЙКИ</span><h3>Управление профилем</h3></div>
+      <p>Измени данные профиля или обнови пароль. Изменения сохраняются после нажатия кнопки.</p>
     </div>
     <div class="nx-profile-grid">
-      <form class="nx-form" data-profile-form>
-        <h3>Настройки профиля</h3>
-        <label>Имя пользователя<input data-profile-username type="text" minlength="3" maxlength="20" required></label>
-        <label>Аватар<input data-avatar-input type="file" accept="image/*"></label>
-        <small class="nx-field-hint">Изображение будет обрезано до квадрата 256 × 256.</small>
-        <button class="nx-button nx-button-primary" type="submit">Сохранить профиль</button>
+      <form class="nx-form nx-settings-card" data-profile-form>
+        <div class="nx-settings-card-heading"><span class="nx-settings-icon">♙</span><div><h3>Личные данные</h3><p>Имя и изображение профиля</p></div></div>
+        <label>Имя пользователя<input data-profile-username type="text" minlength="3" maxlength="20" autocomplete="nickname" required placeholder="Твой никнейм"></label>
+        <label class="nx-upload-label">Аватар профиля<input data-avatar-input type="file" accept="image/png,image/jpeg,image/webp"><small>Выбери PNG, JPG или WebP</small></label>
+        <small class="nx-field-hint">Изображение автоматически обрежется до квадрата 256 × 256.</small>
+        <button class="nx-button nx-button-primary" type="submit">Сохранить изменения <span>→</span></button>
         <p class="nx-form-message" data-profile-message role="status"></p>
       </form>
-      <form class="nx-form" data-password-form>
-        <h3>Смена пароля</h3>
-        <label>Текущий пароль<input name="currentPassword" type="password" autocomplete="current-password" required></label>
-        <label>Новый пароль<input name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
-        <button class="nx-button nx-button-ghost" type="submit">Изменить пароль</button>
+      <form class="nx-form nx-settings-card" data-password-form>
+        <div class="nx-settings-card-heading"><span class="nx-settings-icon">⌑</span><div><h3>Безопасность</h3><p>Обновление пароля аккаунта</p></div></div>
+        <label>Текущий пароль<input name="currentPassword" type="password" autocomplete="current-password" required placeholder="Введи текущий пароль"></label>
+        <label>Новый пароль<input name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="Минимум 8 символов"></label>
+        <small class="nx-field-hint">Используй уникальный пароль, который не применяешь на других сайтах.</small>
+        <button class="nx-button nx-button-ghost" type="submit">Обновить пароль <span>↗</span></button>
         <p class="nx-form-message" data-password-message role="status"></p>
       </form>
     </div>
