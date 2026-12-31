@@ -164,7 +164,7 @@ async function handleApi(request, env) {
 
   if (method === "GET" && path === "/api/reviews") {
     const result = await env.DB.prepare(
-      "SELECT r.id,r.rating,r.body,r.created_at,u.username,u.avatar_data FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.status='approved' ORDER BY r.created_at DESC LIMIT 50"
+      "SELECT r.id,r.rating,r.body,r.created_at,u.username,u.avatar_data,u.role FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.status='approved' ORDER BY r.created_at DESC LIMIT 50"
     ).all();
     return json({ reviews: result.results || [] });
   }
@@ -186,7 +186,7 @@ async function handleApi(request, env) {
     const user = await requireUser(request, env);
     if (!hasRole(user, ["creator", "admin", "moderator"])) return error("Недостаточно прав.", 403);
     const result = await env.DB.prepare(
-      "SELECT r.id,r.rating,r.body,r.status,r.created_at,u.username FROM reviews r JOIN users u ON u.id=r.user_id ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 100"
+      "SELECT r.id,r.rating,r.body,r.status,r.created_at,u.username,u.role FROM reviews r JOIN users u ON u.id=r.user_id ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 100"
     ).all();
     return json({ reviews: result.results || [] });
   }
