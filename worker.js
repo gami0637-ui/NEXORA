@@ -102,21 +102,21 @@ async function handleApi(request, env) {
   }
 
   if (method === "POST" && path === "/api/setup/creator") {
+    const user = await requireUser(request, env);
+    if (!user) return error("Сначала зарегистрируйся или войди в свой обычный аккаунт.", 401);
+    if (user.role !== "user") return error("Эту первоначальную настройку можно выполнить только из обычного аккаунта.", 403);
     const body = await readBody(request);
     if (!env.CREATOR_SETUP_KEY) return error("Ключ первоначальной настройки не задан в Cloudflare.", 503);
     if (!constantTimeEqual(String(body.setupKey || ""), env.CREATOR_SETUP_KEY)) return error("Неверный ключ настройки.", 403);
-    if (!validUsername(body.username) || !validPassword(body.password)) return error("Имя: 3–20 символов. Пароль: минимум 8 символов.");
     const existing = await env.DB.prepare("SELECT id FROM users WHERE role='creator' LIMIT 1").first();
-    if (existing) return error("Создатель уже зарегистрирован. Повторная настройка закрыта.", 409);
-    const id = crypto.randomUUID();
-    const hash = await passwordHash(body.password);
-    const now = new Date().toISOString();
+    if (existing) return error("Роль Создателя уже назначена. Повторная настройка закрыта.", 409);
     try {
-      await env.DB.prepare("INSERT INTO users (id,username,username_norm,password_hash,role,created_at) VALUES (?,?,?,?,?,?)")
-        .bind(id, body.username.trim(), body.username.trim().toLocaleLowerCase(), hash, "creator", now).run();
-    } catch { return error("Не удалось создать аккаунт. Возможно, имя уже занято.", 409); }
-    const token = await startSession(env, id);
-    return json({ user: { id, username: body.username.trim(), role: "creator", avatarData: null } }, 201, { "Set-Cookie": sessionCookie(token) });
+      await env.DB.prepare("UPDATE users SET role='creator' WHERE id=? AND role='user'").bind(user.id).run();
+    } catch {
+      return error("Не удалось назначить роль. Возможно, Создатель уже назначен.", 409);
+    }
+    const updated = await env.DB.prepare("SELECT id,username,role,avatar_data FROM users WHERE id=?").bind(user.id).first();
+    return json({ user: publicUser(updated) });
   }
 
   if (method === "POST" && path === "/api/auth/register") {
